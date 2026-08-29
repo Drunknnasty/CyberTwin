@@ -32,8 +32,8 @@ test.describe("Core scenario flow", () => {
     await page.locator('input[placeholder*="Relation"]').fill("network_reachable");
     await page.getByRole("button", { name: "Add trust relationship" }).click();
     await expect(
-  page.getByRole("link", { name: "Critical Database" })
-).toBeVisible();
+      page.getByRole("link", { name: "Critical Database" })
+    ).toBeVisible();
 
     // Build a scenario between the two assets.
     await page.goto("/scenarios");
