@@ -1,0 +1,44 @@
+<svg width="220" height="220" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="220" height="220" rx="36" fill="url(#bgGrad)"/>
+
+  <!-- Shield outline -->
+  <path d="M110 34 L170 56 V104 C170 148 144 176 110 190 C76 176 50 148 50 104 V56 Z"
+        fill="none" stroke="url(#shieldGrad)" stroke-width="4.5" stroke-linejoin="round"/>
+
+  <!-- Inner "digital twin" node graph -->
+  <g stroke="url(#shieldGrad)" stroke-width="2.4" opacity="0.85">
+    <line x1="110" y1="80" x2="86" y2="104"/>
+    <line x1="110" y1="80" x2="134" y2="104"/>
+    <line x1="86" y1="104" x2="110" y2="140"/>
+    <line x1="134" y1="104" x2="110" y2="140"/>
+    <line x1="86" y1="104" x2="134" y2="104"/>
+  </g>
+
+  <g filter="url(#glow)">
+    <circle cx="110" cy="80" r="7" fill="#22D3EE"/>
+    <circle cx="86" cy="104" r="5.5" fill="#818CF8"/>
+    <circle cx="134" cy="104" r="5.5" fill="#818CF8"/>
+    <circle cx="110" cy="140" r="7" fill="#22D3EE"/>
+  </g>
+
+  <!-- Attack path arrow accent -->
+  <path d="M110 80 L110 140" stroke="#F472B6" stroke-width="2" stroke-dasharray="3 4" opacity="0.55"/>
+</svg>

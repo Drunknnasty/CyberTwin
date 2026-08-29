@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 47% 4%;
+    --foreground: 200 35% 95%;
+
+    --card: 222 42% 7%;
+    --card-foreground: 200 35% 95%;
+
+    --popover: 222 42% 7%;
+    --popover-foreground: 200 35% 95%;
+
+    --primary: 191 100% 61%;
+    --primary-foreground: 222 47% 4%;
+
+    --secondary: 222 30% 13%;
+    --secondary-foreground: 200 35% 95%;
+
+    --muted: 222 30% 11%;
+    --muted-foreground: 215 18% 62%;
+
+    --accent: 191 100% 61%;
+    --accent-foreground: 222 47% 4%;
+
+    --destructive: 347 100% 63%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 222 28% 17%;
+    --input: 222 28% 17%;
+    --ring: 191 100% 61%;
+
+    --radius: 0.625rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(61, 224, 255, 0.12), transparent),
+      linear-gradient(rgba(61, 224, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(61, 224, 255, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 48px 48px, 48px 48px;
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: rgba(61, 224, 255, 0.3);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .text-glow {
+    text-shadow: 0 0 24px rgba(61, 224, 255, 0.45);
+  }
+  .card-glass {
+    @apply border border-white/[0.06] bg-white/[0.02] backdrop-blur-sm;
+  }
+  .divider-fade {
+    background: linear-gradient(90deg, transparent, rgba(61, 224, 255, 0.35), transparent);
+    height: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

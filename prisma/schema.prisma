@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Identity
+// ─────────────────────────────────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  passwordHash  String
+  role          Role      @default(ANALYST)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  scenarios     Scenario[]
+}
+
+enum Role {
+  ADMIN
+  ANALYST
+  VIEWER
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  users         User[]
+  assets        Asset[]
+  scenarios     Scenario[]
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Digital twin: assets, trust graph, vulnerabilities, controls
+// ─────────────────────────────────────────────────────────────────────────
+
+enum AssetType {
+  WORKSTATION
+  SERVER
+  DATABASE
+  IDENTITY_PROVIDER
+  CLOUD_ACCOUNT
+  NETWORK_DEVICE
+  APPLICATION
+  DATA_STORE
+}
+
+enum Criticality {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model Asset {
+  id            String      @id @default(cuid())
+  name          String
+  type          AssetType
+  criticality   Criticality @default(MEDIUM)
+  exposure      Exposure    @default(INTERNAL)
+  notes         String?
+  positionX     Float       @default(0)
+  positionY     Float       @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  vulnerabilities Vulnerability[]
+  controls        Control[]
+  outgoingEdges   TrustEdge[]     @relation("EdgeSource")
+  incomingEdges   TrustEdge[]     @relation("EdgeTarget")
+
+  @@index([organizationId])
+}
+
+enum Exposure {
+  INTERNET_FACING
+  PARTNER
+  INTERNAL
+  ISOLATED
+}
+
+// A directed trust/network relationship between two assets, e.g.
+// "Workstation -> Identity Provider (authenticates against)".
+model TrustEdge {
+  id          String    @id @default(cuid())
+  sourceId    String
+  targetId    String
+  relation    String    // e.g. "authenticates_against", "network_reachable", "admin_of"
+  trustLevel  Int       @default(50) // 0-100, higher = more implicitly trusted / easier to traverse
+  createdAt   DateTime  @default(now())
+
+  source Asset @relation("EdgeSource", fields: [sourceId], references: [id], onDelete: Cascade)
+  target Asset @relation("EdgeTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@index([sourceId])
+  @@index([targetId])
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model Vulnerability {
+  id             String   @id @default(cuid())
+  assetId        String
+  title          String
+  cveId          String?
+  severity       Severity @default(MEDIUM)
+  exploitability Int      @default(50) // 0-100, higher = easier to exploit
+  patched        Boolean  @default(false)
+  mitreTechniqueId String? // e.g. T1078
+  createdAt      DateTime @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+}
+
+enum ControlType {
+  MFA
+  EDR
+  SEGMENTATION
+  LEAST_PRIVILEGE
+  PATCHING
+  MONITORING
+  ENCRYPTION
+  BACKUP
+}
+
+model Control {
+  id        String      @id @default(cuid())
+  assetId   String
+  type      ControlType
+  strength  Int         @default(50) // 0-100, higher = more mitigation
+  active    Boolean     @default(true)
+  createdAt DateTime    @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Scenarios & computed attack paths
+// ─────────────────────────────────────────────────────────────────────────
+
+model Scenario {
+  id             String   @id @default(cuid())
+  name           String
+  description    String?
+  entryAssetId   String
+  targetAssetId  String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id])
+
+  runs AttackPathRun[]
+
+  @@index([organizationId])
+}
+
+// A single computed run of a scenario (baseline or a what-if simulation).
+model AttackPathRun {
+  id              String   @id @default(cuid())
+  scenarioId      String
+  label           String   @default("Baseline")
+  isWhatIf        Boolean  @default(false)
+  pathJson        Json     // ordered list of { assetId, edgeId?, techniqueIds[], stepRisk }
+  reachable       Boolean  @default(true)
+  riskScore       Int      @default(0)   // 0-100 likelihood/severity blend
+  businessImpact  Int      @default(0)   // 0-100
+  appliedChanges  Json?    // what was toggled for this what-if run
+  createdAt       DateTime @default(now())
+
+  scenario Scenario @relation(fields: [scenarioId], references: [id], onDelete: Cascade)
+
+  @@index([scenarioId])
+}
