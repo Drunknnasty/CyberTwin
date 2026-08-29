@@ -31,7 +31,9 @@ test.describe("Core scenario flow", () => {
     await page.getByRole("combobox", { name: "Target asset" }).selectOption({ label: "Critical Database" });
     await page.locator('input[placeholder*="Relation"]').fill("network_reachable");
     await page.getByRole("button", { name: "Add trust relationship" }).click();
-    await expect(page.getByText(/Critical Database/)).toBeVisible();
+    await expect(
+  page.getByRole("link", { name: "Critical Database" })
+).toBeVisible();
 
     // Build a scenario between the two assets.
     await page.goto("/scenarios");
