@@ -35,7 +35,7 @@ test.describe("Authentication", () => {
     await page.getByLabel("Password").fill("weak");
     await page.getByRole("button", { name: /create account/i }).click();
 
-    await expect(page.getByText(/at least 10 characters/i)).toBeVisible();
+    await expect(page.getByText("Password must be at least 10 characters")).toBeVisible();
   });
 
   test("shows an error for incorrect login credentials", async ({ page }) => {
